@@ -643,7 +643,7 @@ async function handleApi(request, response, url) {
         (!entry.username && entry.bloomId === username)
       );
       if (!account || account.suspended) return { invalid: true, suspended: Boolean(account?.suspended) };
-      const legacyPasscode = !account.password && /^\\d{4}$/.test(password) && account.passcode && passcodeMatches(password, account.passcode);
+      const legacyPasscode = !account.password && /^\d{4}$/.test(password) && account.passcode && passcodeMatches(password, account.passcode);
       if (!legacyPasscode && !passcodeMatches(password, account.password)) return { invalid: true };
       if (legacyPasscode) {
         account.username = account.bloomId;
