@@ -1,6 +1,6 @@
 # Bloom
 
-Bloom is a responsive messaging app. Users sign in with a mobile number and a 4-digit passcode, receive a unique 11-digit Bloom ID, request connections with another ID, and exchange messages in their shared conversation.
+Bloom is a responsive messaging app. Users create an account with a username and password, receive a unique 11-digit Bloom ID, request connections with another ID, and exchange messages in their shared conversation.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000) for the site and `/app` for 
 
 ## Sign in
 
-Enter your mobile number (international format with `+`, or a 10-digit Indian number for `+91`). A new number is asked for a name and to set a 4-digit passcode; an existing number is asked for its passcode and opens the same account. One number is one account. Passcodes are stored hashed (scrypt), and 5 wrong tries lock that number for 15 minutes. No SMS service is needed. Because ownership of the number is not verified, whoever registers a number first owns it.
+Create an account with a display name, a unique username (3–24 lowercase letters, numbers, dots, underscores or hyphens), and a password of at least 10 characters. Existing phone-based accounts can continue to sign in with their 11-digit Bloom ID as the username and their existing 4-digit passcode as the password. Passwords are stored as scrypt hashes.
 
 ## Connect with someone
 
