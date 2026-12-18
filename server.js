@@ -156,7 +156,7 @@ async function authenticatedUser(request) {
   const session = store.sessions[token];
   if (!session || session.expiresAt < Date.now()) return null;
   const user = store.users.find((entry) => entry.id === session.userId) || null;
-  if (!user || user.suspended || user.providerId !== `phone:${user.phoneNumber}`) return null;
+  if (!user || user.suspended || !(user.providerId === `phone:${user.phoneNumber}` || user.providerId === `username:${user.username}`)) return null;
   const sessions = userPresence.get(user.id) || new Map();
   sessions.set(token, Date.now());
   userPresence.set(user.id, sessions);
@@ -534,10 +534,17 @@ function isSameOriginMutation(request, response) {
   if (!["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) return true;
   const origin = request.headers.origin;
   if (!origin) return true;
-  const expectedProtocol = new URL(BASE_URL).protocol;
   try {
-    if (new URL(origin).origin === new URL(BASE_URL).origin) return true;
-    if (new URL(origin).host === request.headers.host && new URL(origin).protocol === expectedProtocol) return true;
+    const parsedOrigin = new URL(origin);
+    const configuredOrigin = new URL(BASE_URL);
+    if (parsedOrigin.origin === configuredOrigin.origin) return true;
+    const requestHost = String(request.headers["x-forwarded-host"] || request.headers.host || "").split(",")[0].trim();
+    const forwardedProtocol = String(request.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+    const allowedProtocols = process.env.TRUST_PROXY === "true" && forwardedProtocol
+      ? new Set([forwardedProtocol, "https"])
+      : new Set([configuredOrigin.protocol.replace(":", ""), "https"]);
+    if (requestHost && parsedOrigin.host.toLowerCase() === requestHost.toLowerCase() &&
+        allowedProtocols.has(parsedOrigin.protocol.replace(":", ""))) return true;
   } catch {
     // Reject malformed Origin headers.
   }
@@ -579,6 +586,90 @@ async function handleApi(request, response, url) {
       iceServers,
       user: user ? ownProfile(user) : null
     });
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/auth/register") {
+    if (!isSameOriginMutation(request, response)) return;
+    const body = await readJson(request);
+    const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
+    const name = typeof body.name === "string" ? body.name.trim().slice(0, 60) : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)) {
+      return sendJson(response, 400, { error: "Choose a username with 3–24 letters, numbers, dots, underscores or hyphens." });
+    }
+    if (!name) return sendJson(response, 400, { error: "Enter your display name." });
+    if (password.length < 10 || password.length > 128) {
+      return sendJson(response, 400, { error: "Your password must be between 10 and 128 characters." });
+    }
+    if (!consumeRateLimit(authLimits, `register:${getClientAddress(request)}`, 10)) {
+      return sendJson(response, 429, { error: "Too many account creation attempts. Please try again later." });
+    }
+    const token = randomUUID();
+    const result = await updateStore((store) => {
+      if (store.users.some((entry) => entry.username === username || entry.providerId === `username:${username}`)) {
+        return { duplicate: true };
+      }
+      const account = ensureUser(store, { providerId: `username:${username}`, name, email: null });
+      account.username = username;
+      account.password = hashPasscode(password);
+      store.sessions[token] = { userId: account.id, createdAt: Date.now(), deviceName: String(request.headers["user-agent"] || "Browser").slice(0, 180), expiresAt: Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000 };
+      return { user: ownProfile(account) };
+    });
+    if (result.duplicate) return sendJson(response, 409, { error: "That username is already taken. Choose another one." });
+    setSessionCookie(response, token);
+    return sendJson(response, 201, { user: result.user, mode: "username" });
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/auth/login") {
+    if (!isSameOriginMutation(request, response)) return;
+    const body = await readJson(request);
+    const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!username || !password || password.length > 128) {
+      return sendJson(response, 400, { error: "Enter your username and password." });
+    }
+    if (!consumeRateLimit(authLimits, `login:${getClientAddress(request)}`, 40)) {
+      return sendJson(response, 429, { error: "Too many sign-in attempts. Please try again later." });
+    }
+    const failure = passcodeFailures.get(username);
+    if (failure && failure.lockedUntil > Date.now()) {
+      return sendJson(response, 429, { error: "Too many incorrect passwords. Try again in a few minutes." });
+    }
+    const token = randomUUID();
+    const result = await updateStore((store) => {
+      const account = store.users.find((entry) =>
+        entry.username === username ||
+        entry.providerId === `username:${username}` ||
+        (!entry.username && entry.bloomId === username)
+      );
+      if (!account || account.suspended) return { invalid: true, suspended: Boolean(account?.suspended) };
+      const legacyPasscode = !account.password && /^\\d{4}$/.test(password) && account.passcode && passcodeMatches(password, account.passcode);
+      if (!legacyPasscode && !passcodeMatches(password, account.password)) return { invalid: true };
+      if (legacyPasscode) {
+        account.username = account.bloomId;
+        account.password = hashPasscode(password);
+      }
+      store.sessions[token] = { userId: account.id, createdAt: Date.now(), deviceName: String(request.headers["user-agent"] || "Browser").slice(0, 180), expiresAt: Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000 };
+      return { user: ownProfile(account) };
+    });
+    if (result.suspended) return sendJson(response, 403, { error: "This account has been suspended by an administrator." });
+    if (result.invalid) {
+      const entry = failure || { count: 0, lockedUntil: 0 };
+      if (entry.lockedUntil && entry.lockedUntil <= Date.now()) {
+        entry.count = 0;
+        entry.lockedUntil = 0;
+      }
+      entry.count += 1;
+      if (entry.count >= MAX_PASSCODE_FAILURES) {
+        entry.count = 0;
+        entry.lockedUntil = Date.now() + PASSCODE_LOCK_MS;
+      }
+      passcodeFailures.set(username, entry);
+      return sendJson(response, 401, { error: "Incorrect username or password." });
+    }
+    passcodeFailures.delete(username);
+    setSessionCookie(response, token);
+    return sendJson(response, 200, { user: result.user, mode: "username" });
   }
 
   if (request.method === "POST" && url.pathname === "/api/auth/phone/check") {
