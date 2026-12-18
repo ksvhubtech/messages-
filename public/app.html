@@ -40,32 +40,30 @@
       <div class="login-card">
         <div class="bloom-sculpture sculpture-small" aria-hidden="true"><div class="sculpture-core"><i></i><i></i><i></i><i></i><b>b</b></div><span class="sculpture-orbit"></span><span class="sculpture-pearl"></span></div>
         <p class="eyebrow">YOUR PEOPLE, A LITTLE CLOSER</p>
-        <h1>Sign in with<br>your phone<span class="heading-dot">.</span></h1>
-        <p class="login-copy">Your mobile number and a 4-digit passcode keep your account yours.</p>
-        <form class="phone-sign-in" id="phone-start-form" novalidate>
-          <label for="phone-number">Mobile number</label>
-          <input id="phone-number" name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+91 98765 43210" aria-describedby="login-note" required>
-          <button class="primary-button" id="send-phone-code" type="submit">Continue</button>
+        <h1>Welcome back<span class="heading-dot">.</span></h1>
+        <p class="login-copy">Sign in securely with your Bloom username and password.</p>
+        <form class="phone-sign-in" id="username-login-form" novalidate>
+          <label for="login-username">Username or Bloom ID</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" maxlength="24" placeholder="Your username" required>
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Your password" required>
+          <button class="primary-button" id="username-login-submit" type="submit">Sign in</button>
+          <p class="login-switch">New to Bloom? <button type="button" class="text-button" id="show-register">Create an account</button></p>
         </form>
-        <form class="phone-sign-in hidden" id="phone-verify-form" novalidate>
-          <p class="otp-destination" id="otp-destination"></p>
-          <div id="phone-name-group">
-            <label for="phone-name">Your name</label>
-            <input id="phone-name" name="name" type="text" maxlength="60" autocomplete="name" placeholder="e.g. Alex Morgan">
-          </div>
-          <label for="phone-code" id="passcode-label">Passcode</label>
-          <input id="phone-code" name="passcode" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{4}" minlength="4" maxlength="4" placeholder="4-digit passcode" required>
-          <div id="passcode-confirm-group">
-            <label for="phone-code-confirm">Confirm passcode</label>
-            <input id="phone-code-confirm" name="passcodeConfirm" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4}" minlength="4" maxlength="4" placeholder="Re-enter passcode">
-          </div>
-          <button class="primary-button" id="verify-phone-code" type="submit">Continue</button>
-          <div class="otp-secondary-actions">
-            <button type="button" class="text-button" id="change-phone-number">Change number</button>
-          </div>
+        <form class="phone-sign-in hidden" id="username-register-form" novalidate>
+          <label for="register-name">Your name</label>
+          <input id="register-name" name="name" type="text" autocomplete="name" maxlength="60" placeholder="Your display name" required>
+          <label for="register-username">Choose a username</label>
+          <input id="register-username" name="username" type="text" autocomplete="username" maxlength="24" placeholder="e.g. sai.vaibhav" required>
+          <label for="register-password">Create password</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="At least 10 characters" required>
+          <label for="register-password-confirm">Confirm password</label>
+          <input id="register-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="Re-enter your password" required>
+          <button class="primary-button" id="username-register-submit" type="submit">Create account</button>
+          <p class="login-switch">Already have an account? <button type="button" class="text-button" id="show-login">Sign in</button></p>
         </form>
         <p class="login-note" id="login-note" role="status" aria-live="polite"></p>
-        <button type="button" class="workspace-button" id="login-link-device">Link with another signed-in device</button>
+        <button type="button" class="workspace-button hidden" id="login-link-device">Link with another signed-in device</button>
       </div>
       <p class="login-footnote">Private conversations begin with a connection request.</p>
     </main>
