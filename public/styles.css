@@ -600,3 +600,6 @@ html.high-contrast .chat-item.selected { outline: 2px solid #000; outline-offset
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+
+.login-switch { margin: 8px 0 0; color: #7d877b; font-size: 10px; text-align: center; }
+.login-switch .text-button { margin-left: 3px; font-weight: 700; }
