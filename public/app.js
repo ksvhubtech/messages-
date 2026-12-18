@@ -1459,11 +1459,10 @@ async function signOut() {
     clearMessagingSession();
     appShell.classList.add("hidden");
     loginScreen.classList.remove("hidden");
-    pendingPhoneNumber = "";
-    phoneStartForm.reset();
-    phoneVerifyForm.reset();
-    phoneVerifyForm.classList.add("hidden");
-    phoneStartForm.classList.remove("hidden");
+    usernameLoginForm.reset();
+    usernameRegisterForm.reset();
+    usernameRegisterForm.classList.add("hidden");
+    usernameLoginForm.classList.remove("hidden");
     await configureLogin();
   } catch (error) {
     showToast(error.message);
@@ -1821,11 +1820,10 @@ async function configureLogin() {
   }
   loginScreen.classList.remove("hidden");
   appShell.classList.add("hidden");
-  phoneStartForm.classList.remove("hidden");
-  phoneVerifyForm.classList.add("hidden");
-  document.querySelector("#send-phone-code").disabled = false;
+  usernameLoginForm.classList.remove("hidden");
+  usernameRegisterForm.classList.add("hidden");
   loginNote.classList.remove("login-note-error");
-  loginNote.textContent = "Enter your number. Ten-digit Indian mobile numbers use +91.";
+  loginNote.textContent = "Sign in with your Bloom username and password.";
 }
 
 chatList.addEventListener("click", (event) => {
