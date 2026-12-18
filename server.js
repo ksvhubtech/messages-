@@ -294,7 +294,7 @@ function isAppAdmin(user) {
 }
 
 function ownProfile(user) {
-  return { ...userProfile(user), phoneNumber: user.phoneNumber, settings: user.settings || {}, isAdmin: isAppAdmin(user), phoneVerified: false };
+  return { ...userProfile(user), username: user.username || user.bloomId, phoneNumber: user.phoneNumber || "", settings: user.settings || {}, isAdmin: isAppAdmin(user), phoneVerified: false };
 }
 
 function validProfilePhoto(value) {
