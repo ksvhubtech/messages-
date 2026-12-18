@@ -1,0 +1,28 @@
+.bloom-backup-vault { width: min(760px, calc(100vw - 28px)); padding: 0; overflow-y: auto; }
+.bloom-backup-vault .workspace-header { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
+.bloom-backup-vault h2, .bloom-backup-vault h3, .bloom-backup-vault h4 { margin: 0; }
+.bloom-backup-vault .eyebrow { margin-top: 0; }
+.bloom-backup-vault .workspace-body { display: grid; gap: 20px; }
+.bloom-backup-vault .vault-section { display: grid; gap: 14px; padding: 22px; border: 1px solid #dce5d5; border-radius: 16px; background: #fffefa; }
+.bloom-backup-vault h3 { font-size: 17px; color: #23442c; }
+.bloom-backup-vault label { display: grid; gap: 8px; color: #38553a; font-size: 13px; font-weight: 600; }
+.bloom-backup-vault input:not([type="checkbox"]), .bloom-backup-vault select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border: 1px solid #ccd9c5; border-radius: 10px; background: #fff; color: #223b29; font: inherit; }
+.bloom-backup-vault .vault-check { display: flex; align-items: flex-start; font-weight: 400; line-height: 1.6; }
+.bloom-backup-vault .vault-check input { flex-shrink: 0; margin-top: 4px; accent-color: #15745c; }
+.bloom-backup-vault .vault-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bloom-backup-vault .vault-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.bloom-backup-vault .vault-status, .bloom-backup-vault .vault-preview { padding: 16px; margin: 0; line-height: 1.7; font-size: 13px; white-space: pre-line; }
+.bloom-backup-vault .vault-warning { margin: 0; border-left: 3px solid #b38b38; border-radius: 8px; padding: 14px; background: #fff6db; color: #645028; font-size: 13px; line-height: 1.7; }
+.bloom-backup-vault .settings-note { margin: 0; line-height: 1.7; }
+.bloom-backup-vault .vault-history { padding: 0; margin: 0; list-style: none; display: grid; gap: 10px; }
+.bloom-backup-vault .vault-history li { display: grid; gap: 10px; padding: 12px; border-radius: 10px; background: #f3f6ed; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.bloom-backup-vault .workspace-button { border: 1px solid #ccd9c5; padding: 10px 14px; background: #fff; color: #28523a; }
+.bloom-backup-vault button { cursor: pointer; }
+.bloom-backup-vault button:disabled { opacity: .55; cursor: wait; }
+.bloom-backup-vault :focus-visible { outline: 3px solid #6e9a80; outline-offset: 3px; }
+.bloom-backup-vault [hidden] { display: none !important; }
+@media (max-width: 560px) {
+  .bloom-backup-vault .workspace-body, .bloom-backup-vault .workspace-header { padding: 20px; }
+  .bloom-backup-vault .vault-section { padding: 16px; }
+  .bloom-backup-vault .vault-columns { grid-template-columns: 1fr; }
+}

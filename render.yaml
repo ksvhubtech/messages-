@@ -1,0 +1,12 @@
+# Free Render deployment is suitable for a disposable demo only.
+# Render Free has an ephemeral filesystem; Bloom's JSON store and uploads will be lost.
+# Use the Oracle Cloud Always Free VM instructions in DEPLOY_FREE.md for persistent hosting.
+services:
+  - type: web
+    name: bloom-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: BASE_URL
+        sync: false

@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#142e27">
+    <meta name="description" content="A cozy place to keep up with your people.">
+    <title>Bloom — messages, made meaningful</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/spaces.css">
+    <link rel="stylesheet" href="/chat-tools.css">
+    <link rel="stylesheet" href="/bloom-ui.css">
+    <link rel="stylesheet" href="/business-ui.css">
+    <link rel="stylesheet" href="/backup-vault.css">
+    <link rel="stylesheet" href="/workspace-pages.css">
+    <link rel="stylesheet" href="/bloom-atmosphere.css">
+    <script src="/navigation.js" defer></script>
+    <script src="/vendor/qrcode.js" defer></script>
+    <script src="/call-rooms.js" defer></script>
+    <script src="/spaces-ui.js" defer></script>
+    <script src="/emoji-picker.js" defer></script>
+    <script src="/giphy.js" defer></script>
+    <script src="/sticker-art.js" defer></script>
+    <script src="/media-picker.js" defer></script>
+    <script src="/chat-tools.js" defer></script>
+    <script src="/device-link.js" defer></script>
+    <script src="/business-ui.js" defer></script>
+    <script src="/backup-vault.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="login-screen hidden" id="login-screen">
+      <a class="brand login-brand" href="/" aria-label="Bloom home">
+        <span class="brand-mark" aria-hidden="true">b</span>
+        <span>bloom<span class="brand-period">.</span></span>
+      </a>
+      <div class="login-card">
+        <div class="bloom-sculpture sculpture-small" aria-hidden="true"><div class="sculpture-core"><i></i><i></i><i></i><i></i><b>b</b></div><span class="sculpture-orbit"></span><span class="sculpture-pearl"></span></div>
+        <p class="eyebrow">YOUR PEOPLE, A LITTLE CLOSER</p>
+        <h1>Sign in with<br>your phone<span class="heading-dot">.</span></h1>
+        <p class="login-copy">Your mobile number and a 4-digit passcode keep your account yours.</p>
+        <form class="phone-sign-in" id="phone-start-form" novalidate>
+          <label for="phone-number">Mobile number</label>
+          <input id="phone-number" name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+91 98765 43210" aria-describedby="login-note" required>
+          <button class="primary-button" id="send-phone-code" type="submit">Continue</button>
+        </form>
+        <form class="phone-sign-in hidden" id="phone-verify-form" novalidate>
+          <p class="otp-destination" id="otp-destination"></p>
+          <div id="phone-name-group">
+            <label for="phone-name">Your name</label>
+            <input id="phone-name" name="name" type="text" maxlength="60" autocomplete="name" placeholder="e.g. Alex Morgan">
+          </div>
+          <label for="phone-code" id="passcode-label">Passcode</label>
+          <input id="phone-code" name="passcode" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{4}" minlength="4" maxlength="4" placeholder="4-digit passcode" required>
+          <div id="passcode-confirm-group">
+            <label for="phone-code-confirm">Confirm passcode</label>
+            <input id="phone-code-confirm" name="passcodeConfirm" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4}" minlength="4" maxlength="4" placeholder="Re-enter passcode">
+          </div>
+          <button class="primary-button" id="verify-phone-code" type="submit">Continue</button>
+          <div class="otp-secondary-actions">
+            <button type="button" class="text-button" id="change-phone-number">Change number</button>
+          </div>
+        </form>
+        <p class="login-note" id="login-note" role="status" aria-live="polite"></p>
+        <button type="button" class="workspace-button" id="login-link-device">Link with another signed-in device</button>
+      </div>
+      <p class="login-footnote">Private conversations begin with a connection request.</p>
+    </main>
+    <main class="app-shell hidden" id="app-shell">
+      <nav class="app-navigation" aria-label="Bloom navigation">
+          <a class="rail-brand" href="/" aria-label="Bloom home">b</a>
+          <button class="rail-button" id="nav-messages" type="button" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5a9 9 0 1 1 18 0Z"/><path d="M7 9h8M7 13h5"/></svg><span>Messages</span>
+          </button>
+          <button class="rail-button requests-button" id="open-calls" aria-label="Calls and call history" title="Call history">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.09 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.06 8.94a16 16 0 0 0 6 6l1.32-1.27a2 2 0 0 1 2.1-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92Z"/></svg>
+            <span class="request-badge hidden" id="calls-badge"></span>
+            <span>Calls</span>
+          </button>
+          <button type="button" class="rail-button" id="open-status" aria-label="Bloom Status" title="Bloom Status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9M3.5 8.5l2-3M8 3.8 10 3"/><circle cx="12" cy="12" r="4"/></svg><span>Status</span></button>
+          <button class="rail-button requests-button" id="open-notifications" aria-label="Activity and notifications" title="Notifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9ZM13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span class="request-badge hidden" id="notifications-badge"></span>
+            <span>Activity</span>
+          </button>
+          <button class="rail-button requests-button" id="open-requests" aria-label="Connection requests" title="Connection requests">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6"/></svg>
+            <span class="request-badge hidden" id="request-badge"></span>
+            <span>Requests</span>
+          </button>
+          <button class="rail-button rail-settings" id="profile-menu" aria-label="Account settings" title="Account settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Settings</span>
+          </button>
+      </nav>
+      <section id="navigation-workspace" class="navigation-workspace" aria-label="Bloom workspace" hidden><div class="workspace-page-bar"><button type="button" id="workspace-back">Back to Messages</button><span>BLOOM / YOUR WORKSPACE</span></div></section>
+      <aside class="sidebar" aria-label="Conversations">
+        <header class="sidebar-header">
+          <a class="brand" href="/" aria-label="Bloom home"><span>bloom<span class="brand-period">.</span></span></a>
+          <span class="sidebar-edition">YOUR DAILY CONNECTION</span>
+        </header>
+        <div class="inbox-heading"><div><p class="eyebrow">KEEP YOUR PEOPLE CLOSE</p><h1>Messages<span>.</span></h1></div><button class="icon-button new-chat-button" id="new-chat" aria-label="New conversation, group or call link" title="New conversation, group or call link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <nav class="space-navigation" aria-label="Conversation categories">
+          <button type="button" data-space-view="all" aria-pressed="true">All chats</button>
+          <button type="button" data-space-view="direct" aria-pressed="false">People</button>
+          <button type="button" data-space-view="groups" aria-pressed="false">Groups</button>
+          <button type="button" data-space-view="communities" aria-pressed="false">Communities</button>
+        </nav>
+        <div class="workspace-launch-row"><span>Start something together</span><button type="button" id="open-workspace" aria-label="Create group, community or call link">Create new</button></div>
+        <div id="community-context" class="community-context hidden"><button id="community-back" type="button" aria-label="Back to communities">‹</button><strong id="community-context-name"></strong><button id="community-add-group" type="button">+ Group</button></div>
+
+        <div class="sidebar-intro">
+          <p class="eyebrow">YOUR LITTLE CORNER</p>
+          <h1>Good to see<br>you again<span class="heading-dot">.</span></h1>
+        </div>
+
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
+          <input id="search" type="search" placeholder="Find a conversation" autocomplete="off" aria-label="Find a conversation">
+          <kbd>Ctrl K</kbd>
+        </label>
+
+        <div class="section-heading">
+          <span>MESSAGES</span>
+          <span class="chat-count" id="chat-count"></span>
+        </div>
+        <div class="chat-view-switch" role="group" aria-label="Chat list view">
+          <button type="button" id="show-active-chats" aria-pressed="true">Inbox</button>
+          <button type="button" id="show-archived-chats" aria-pressed="false">Archived</button>
+        </div>
+        <nav class="chat-list" id="chat-list" aria-label="Message list"></nav>
+
+        <footer class="sidebar-footer">
+          <div class="profile-avatar" id="profile-avatar">B</div>
+          <div class="profile-copy"><strong id="profile-name">Bloom user</strong><span id="profile-id">Bloom ID —</span></div>
+          <button class="sign-out-button" id="sign-out" type="button">Sign out</button>
+        </footer>
+      </aside>
+
+      <section class="conversation" aria-label="Conversation">
+        <div class="empty-state" id="empty-state">
+          <div class="bloom-sculpture" aria-hidden="true"><div class="sculpture-core"><i></i><i></i><i></i><i></i><b>b</b></div><span class="sculpture-orbit"></span><span class="sculpture-pearl"></span></div>
+          <p class="eyebrow">LESS NOISE. MORE CONNECTION.</p>
+          <h2>Your people.<br>Your space.</h2>
+          <p class="empty-description">A thoughtful place for everyday conversations.<br>Choose a chat or say hello to someone new.</p>
+          <button class="primary-button" id="empty-new-chat"><span>+</span> Start a conversation</button>
+        </div>
+
+        <div class="active-chat hidden" id="active-chat">
+          <header class="conversation-header">
+            <div class="header-person" id="header-person"></div>
+            <div class="header-actions">
+              <button class="icon-button" id="search-in-chat" aria-label="Search in conversation" title="Search in conversation">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
+              </button>
+              <button class="icon-button call-header-button" id="audio-call" aria-label="Start audio call" title="Start audio call">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.09 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.06 8.94a16 16 0 0 0 6 6l1.32-1.27a2 2 0 0 1 2.1-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92Z"/></svg>
+              </button>
+              <button class="icon-button call-header-button" id="video-call" aria-label="Start video call" title="Start video call">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
+              </button>
+              <button class="icon-button" id="conversation-more" aria-label="More conversation options" title="More options">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+              </button>
+            </div>
+          </header>
+          <div class="conversation-search hidden" id="conversation-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
+            <input id="message-search" type="search" placeholder="Search in this conversation" aria-label="Search in this conversation">
+            <span id="search-results-count"></span>
+            <button type="button" class="icon-button" id="close-message-search" aria-label="Close search">×</button>
+          </div>
+          <div class="conversation-menu hidden" id="conversation-menu">
+            <button type="button" id="menu-chat-details">Conversation details</button>
+            <button type="button" id="menu-shared-media">Shared media &amp; documents</button>
+            <button type="button" id="menu-disappearing">Disappearing messages</button>
+            <button type="button" id="menu-chat-appearance">Theme &amp; wallpaper</button>
+            <button type="button" id="menu-share-contact">Share a contact</button>
+            <button type="button" id="menu-call-link">Create call link</button>
+            <button type="button" id="menu-view-bloom-id">View Bloom ID</button>
+            <button type="button" id="menu-business-profile" class="hidden">Business profile &amp; catalog</button>
+            <button type="button" id="menu-report-contact">Report this account</button>
+            <button type="button" id="menu-archive-chat">Archive chat</button>
+            <button type="button" id="menu-block-contact">Block this person</button>
+            <button type="button" class="danger-action" id="menu-disconnect">Disconnect &amp; delete chat</button>
+          </div>
+          <div class="blocked-notice hidden" id="blocked-notice"></div>
+          <div class="message-selection" id="message-selection" hidden><span>0 selected</span><button type="button" id="selection-forward">Forward</button><button type="button" id="selection-delete">Delete</button><button type="button" id="selection-cancel">Cancel</button></div>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="emoji-picker hidden" id="emoji-picker" role="region" aria-label="Choose emojis, stickers or GIFs">
+            <div class="media-mode-tabs" role="group" aria-label="Message media">
+              <button type="button" data-media-mode="emojis" aria-pressed="true">Emojis</button>
+              <button type="button" data-media-mode="stickers" aria-pressed="false">Stickers</button>
+              <button type="button" data-media-mode="gifs" aria-pressed="false">GIFs</button>
+            </div>
+            <div class="emoji-panel">
+            <label class="emoji-search">Search emojis<input type="search" placeholder="Search faces, hearts, flags..." aria-label="Search emojis" autocomplete="off"></label>
+            <div class="emoji-categories" role="group" aria-label="Emoji categories"></div>
+            <p class="emoji-status" role="status"></p>
+            <div class="emoji-grid" role="group" aria-label="Emojis"></div>
+            </div>
+            <div class="media-panel" hidden>
+              <label class="media-source-label">Library<select aria-label="Sticker or GIF library"></select></label>
+              <form class="media-search-form"><input type="search" maxlength="100" placeholder="Search this library..." aria-label="Search stickers and GIFs"><button type="submit">Search</button></form>
+              <div class="gif-categories" role="group" aria-label="GIF categories" hidden></div>
+              <div class="media-upload-row"><label class="media-upload">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label><label><input class="media-save-upload" type="checkbox" checked> Save to favorites</label></div>
+              <p class="media-status" role="status"></p>
+              <div class="media-grid" aria-label="Sticker and GIF results"></div>
+              <button class="media-more" type="button" hidden>Load more</button>
+              <a class="media-attribution" href="https://giphy.com/" target="_blank" rel="noopener noreferrer" hidden><img src="/vendor/powered-by-giphy.png" alt="Powered by GIPHY"></a>
+            </div>
+          </div>
+          <div class="attachment-preview hidden" id="attachment-preview">
+            <span class="attachment-preview-icon" id="attachment-preview-icon">📎</span>
+            <span class="attachment-preview-name" id="attachment-preview-name"></span>
+            <button type="button" class="icon-button" id="attachment-remove" aria-label="Remove attachment" title="Remove attachment">×</button>
+          </div>
+          <div class="attach-menu hidden" id="attach-menu" role="menu" aria-label="Attach">
+            <button type="button" role="menuitem" data-attach-kind="document"><span class="attach-icon doc">📄</span><span>Document</span></button>
+            <button type="button" role="menuitem" data-attach-kind="image"><span class="attach-icon photo">🖼️</span><span>Photo</span></button>
+            <button type="button" role="menuitem" data-attach-kind="audio"><span class="attach-icon audio">🎧</span><span>Audio</span></button>
+            <button type="button" role="menuitem" data-attach-kind="video">Video</button>
+            <button type="button" role="menuitem" data-attach-kind="camera">Take photo</button>
+            <button type="button" role="menuitem" data-attach-kind="capture-video">Record video</button>
+          </div>
+          <div class="reply-preview" id="reply-preview" hidden><strong>Replying</strong><span></span><button type="button" id="reply-cancel" aria-label="Cancel reply">Close</button></div>
+          <div class="upload-progress" id="upload-progress" role="status" hidden></div>
+          <div class="attachment-edit-tools" id="attachment-edit-tools" hidden><button type="button" id="rotate-photo">Rotate photo</button><input id="photo-annotation" maxlength="80" placeholder="Add text to photo" aria-label="Photo annotation"><button type="button" id="annotate-photo">Apply text</button></div>
+          <audio id="audio-send-preview" controls preload="metadata" hidden aria-label="Preview audio before sending"></audio>
+          <div class="video-edit-tools" id="video-edit-tools" hidden>
+            <video id="video-send-preview" controls playsinline preload="metadata" aria-label="Preview video before sending"></video>
+            <div class="video-trim-controls"><label>Start (seconds)<input id="video-trim-start" type="number" min="0" step="0.1" value="0"></label><label>End (seconds)<input id="video-trim-end" type="number" min="0" step="0.1" placeholder="End time"></label><button type="button" class="workspace-button" id="trim-video">Trim clip</button></div>
+            <small id="video-trim-note" role="status">Original file is preserved unless you trim. Trimming re-encodes up to 60 seconds in real time, where supported.</small>
+          </div>
+          <form class="composer" id="composer">
+            <button type="button" class="icon-button attach-button" id="emoji-picker-toggle" aria-label="Add an emoji" aria-controls="emoji-picker" aria-expanded="false" title="Add an emoji">☺</button>
+            <button type="button" class="icon-button quick-reply-button" id="quick-replies" aria-label="Insert a saved business reply" title="Saved replies — review before sending">/</button>
+            <input id="message-input" name="message" maxlength="4000" placeholder="Write something nice..." autocomplete="off" aria-label="Write a message">
+            <span class="composer-hint">Press <kbd>↵</kbd> to send</span>
+            <input type="file" id="attachment-input" multiple class="hidden" accept="image/png,image/jpeg,image/gif,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.zip,.mp4,.mov,.webm">
+            <button type="button" class="icon-button pin-button" id="attach-file" aria-label="Attach a photo or document" title="Attach a photo or document">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+            </button>
+            <button type="button" class="icon-button pin-button" id="record-voice" aria-label="Record a voice message" title="Record a voice message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>
+            </button>
+            <div class="recording-bar hidden" id="recording-bar">
+              <button type="button" class="icon-button recording-cancel" id="recording-cancel" aria-label="Cancel recording" title="Cancel recording">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>
+              </button>
+              <span class="recording-dot" aria-hidden="true"></span>
+              <span class="recording-label">Recording</span>
+              <span class="recording-time" id="recording-time">0:00</span>
+              <button type="button" id="recording-pause">Pause</button>
+              <span class="recording-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <button type="button" class="send-button" id="recording-send" aria-label="Preview voice message" title="Stop and preview voice message">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.8-7-7-3.8L21 3Z"/><path d="M10 14 21 3"/></svg>
+              </button>
+            </div>
+            <button type="button" class="icon-button pin-button live-button" id="live-voice" aria-label="Start live voice" title="Live voice: talk without a call">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+              <span>Live</span>
+            </button>
+            <button class="send-button" type="submit" aria-label="Send message" title="Send message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.8-7-7-3.8L21 3Z"/><path d="M10 14 21 3"/></svg>
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+    <dialog class="app-dialog" id="connect-dialog">
+      <form class="dialog-content" id="connect-form" novalidate>
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">FIND YOUR PEOPLE</p>
+        <h2>Connect on Bloom<span class="heading-dot">.</span></h2>
+        <p>Enter their 11-digit Bloom ID to send a connection request.</p>
+        <label for="bloom-id-input">Bloom ID</label>
+        <input id="bloom-id-input" name="bloomId" inputmode="numeric" pattern="[0-9 ]{11,14}" maxlength="14" placeholder="e.g. 12345 678901" aria-describedby="connect-feedback" required>
+        <button class="primary-button" type="submit">Send connection request</button>
+        <p class="dialog-feedback" id="connect-feedback" aria-live="polite"></p>
+      </form>
+    </dialog>
+    <dialog class="app-dialog" id="requests-dialog">
+      <div class="dialog-content">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">YOUR PEOPLE</p>
+        <h2>Connection requests<span class="heading-dot">.</span></h2>
+        <p class="page-description">Good conversations start with a connection. Choose who joins your circle.</p>
+        <div id="requests-list" class="requests-list"></div>
+      </div>
+    </dialog>
+    <dialog class="app-dialog account-workspace" id="account-dialog" aria-labelledby="account-title">
+      <div class="dialog-content">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">YOUR BLOOM ACCOUNT</p>
+        <h2 id="account-title">Make Bloom yours<span class="heading-dot">.</span></h2>
+        <p>Your profile, comfort and account controls. All in one place.</p>
+        <div class="account-identity">
+        <div class="account-id-card"><span id="account-name"></span><strong id="account-bloom-id"></strong></div>
+        <button class="primary-button" type="button" id="copy-bloom-id">Copy Bloom ID</button>
+        </div>
+        <div class="account-tabs" role="tablist" aria-label="Account sections">
+          <button type="button" role="tab" id="account-tab-profile" data-account-tab="profile" aria-controls="account-panel-profile" aria-selected="true">Profile</button>
+          <button type="button" role="tab" id="account-tab-appearance" data-account-tab="appearance" aria-controls="account-panel-appearance" aria-selected="false" tabindex="-1">Accessibility</button>
+          <button type="button" role="tab" id="account-tab-privacy" data-account-tab="privacy" aria-controls="account-panel-privacy" aria-selected="false" tabindex="-1">Privacy &amp; security</button>
+          <button type="button" role="tab" id="account-tab-tools" data-account-tab="tools" aria-controls="account-panel-tools" aria-selected="false" tabindex="-1">Files &amp; devices</button>
+        </div>
+        <form id="profile-settings-form" class="settings-form">
+          <section id="account-panel-profile" data-account-panel="profile" role="tabpanel" aria-labelledby="account-tab-profile">
+          <h3>A familiar face</h3>
+          <p class="settings-note">Choose how you appear to the people you connect with.</p>
+          <p id="account-phone"></p>
+          <p class="settings-note">Phone number + passcode login. Phone ownership is not SMS-verified.</p>
+          <label>Profile name<input id="settings-name" maxlength="60" required autocomplete="name"></label>
+          <label>About you<textarea id="settings-about" maxlength="140" rows="2" placeholder="A little about you..."></textarea></label>
+          <label>Profile photo<input id="settings-photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <img id="settings-photo-preview" class="settings-photo-preview hidden" alt="Your profile photo">
+          <button type="button" id="remove-profile-photo">Remove photo</button>
+          </section>
+          <section id="account-panel-appearance" data-account-panel="appearance" role="tabpanel" aria-labelledby="account-tab-appearance" hidden>
+          <h3>Designed around your comfort</h3>
+          <p class="settings-note">These preferences follow your account. Set individual chat themes from the conversation menu.</p>
+          <label>Text size<select id="settings-text-size"><option value="standard">Standard</option><option value="large">Large</option><option value="extra-large">Extra large</option></select></label>
+          <label class="settings-check"><input id="settings-high-contrast" type="checkbox">High contrast</label>
+          <label class="settings-check"><input id="settings-reduce-motion" type="checkbox">Reduce motion</label>
+          </section>
+          <button type="submit" class="primary-button">Save settings</button>
+          <p id="settings-feedback" role="status"></p>
+        </form>
+        <section id="account-panel-privacy" data-account-panel="privacy" role="tabpanel" aria-labelledby="account-tab-privacy" hidden>
+        <form id="passcode-settings-form" class="settings-form">
+          <h3>Change passcode</h3>
+          <label>Current passcode<input name="currentPasscode" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required></label>
+          <label>New passcode<input name="newPasscode" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required></label>
+          <button type="submit">Change passcode and sign out other devices</button>
+        </form>
+        <section id="admin-settings" class="settings-form hidden">
+          <h3>Administrator controls</h3>
+          <p>Manage account access. Administrator roles are configured on the server.</p>
+          <button type="button" id="refresh-admin-users">Load accounts</button>
+          <div id="admin-users" aria-live="polite"></div>
+        </section>
+        <h3 class="blocked-heading">Blocked people</h3>
+        <div id="blocked-list" class="requests-list"></div>
+        <button type="button" class="workspace-action-card" id="account-reports">Reports &amp; safety<small>Track private reports or review them as an administrator.</small></button>
+        </section>
+        <section id="account-panel-tools" data-account-panel="tools" role="tabpanel" aria-labelledby="account-tab-tools" hidden>
+          <h3>Your account, connected</h3><p class="settings-note">Share your profile, manage files or pick up the conversation on another browser.</p>
+          <div class="account-tool-grid">
+            <button class="workspace-action-card" type="button" id="account-qr">Share my profile<small>Show your Bloom contact QR code.</small></button>
+            <button class="workspace-action-card" type="button" id="account-transfer">Backup Vault<small>Encrypted downloads, recovery and scheduled server copies.</small></button>
+            <button class="workspace-action-card" type="button" id="account-storage">Storage &amp; media<small>Review shared files and loading preferences.</small></button>
+            <button class="workspace-action-card" type="button" id="account-devices">Linked browsers<small>Review sessions or approve a new browser.</small></button>
+            <button class="workspace-action-card" type="button" id="account-business">Business Studio<small>Your profile, catalog and customer messaging tools.</small></button>
+          </div>
+        </section>
+      </div>
+    </dialog>
+    <dialog class="workspace-dialog" id="workspace-dialog" aria-labelledby="workspace-title" aria-describedby="workspace-subtitle">
+      <header class="workspace-header"><div><p class="eyebrow">BLOOM WORKSPACE</p><h2 id="workspace-title"></h2><p id="workspace-subtitle"></p></div><button type="button" class="workspace-close" id="workspace-close" aria-label="Close dialog">×</button></header>
+      <div id="workspace-body" class="workspace-body"></div>
+    </dialog>
+    <dialog class="app-dialog" id="calls-dialog">
+      <div class="dialog-content">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">YOUR CALLS</p>
+        <h2>Call history<span class="heading-dot">.</span></h2>
+        <p class="page-description">Pick up where you left off. Your voice, video and live conversations in one place.</p>
+        <div class="call-overview" aria-label="Call summary"><article><span>Total calls</span><strong id="calls-total">0</strong></article><article><span>Connected</span><strong id="calls-connected">0</strong></article><article><span>Missed incoming</span><strong id="calls-missed">0</strong></article></div>
+        <div class="call-list-toolbar"><label>Find a call<input id="call-history-search" type="search" placeholder="Search a name..." autocomplete="off"></label><label>Show<select id="call-history-filter"><option value="all">All calls</option><option value="missed">Missed incoming</option><option value="outgoing">Outgoing</option><option value="incoming">Incoming</option></select></label></div>
+        <div id="calls-list" class="requests-list history-list"></div>
+      </div>
+    </dialog>
+    <dialog class="app-dialog" id="notifications-dialog">
+      <div class="dialog-content">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">WHAT YOU MISSED</p>
+        <h2>Your activity<span class="heading-dot">.</span></h2>
+        <p class="page-description">A clear view of new messages, connections and moments you may have missed.</p>
+        <div class="notification-tools">
+          <button type="button" class="request-action accept" id="enable-desktop-alerts">Enable desktop alerts</button>
+          <button type="button" class="request-action cancel-action" id="clear-notifications">Clear all</button>
+        </div>
+        <div id="notifications-list" class="requests-list history-list"></div>
+      </div>
+    </dialog>
+    <dialog class="app-dialog" id="sign-out-dialog" aria-labelledby="sign-out-title" aria-describedby="sign-out-description">
+      <div class="dialog-content">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Cancel sign out">×</button>
+        <p class="eyebrow">YOUR BLOOM ACCOUNT</p>
+        <h2 id="sign-out-title">Sign out of Bloom?</h2>
+        <p id="sign-out-description">You will need your phone number and passcode to sign in again. Any active call will end.</p>
+        <div class="confirm-actions">
+          <button class="request-action cancel-action" type="button" data-close-dialog autofocus>Stay signed in</button>
+          <button class="request-action danger-button" type="button" id="confirm-sign-out">Sign out</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog class="app-dialog" id="confirm-dialog">
+      <div class="dialog-content">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Cancel">×</button>
+        <p class="eyebrow">CONVERSATION SETTINGS</p>
+        <h2 id="confirm-title">Are you sure?</h2>
+        <p id="confirm-description"></p>
+        <div class="confirm-actions">
+          <button class="request-action cancel-action" type="button" data-close-dialog>Cancel</button>
+          <button class="request-action danger-button" type="button" id="confirm-action">Confirm</button>
+        </div>
+      </div>
+    </dialog>
+    <section class="call-overlay hidden" id="call-overlay" role="dialog" aria-modal="true" aria-labelledby="call-title">
+      <div class="call-window">
+        <div class="call-brand-bar"><span class="call-brand-mark" aria-hidden="true">b</span><span>Bloom calls</span><span class="call-brand-note">A little closer.</span></div>
+        <button type="button" class="call-minimize" id="call-minimize" aria-label="Minimize call" title="Minimize call">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+        </button>
+        <button type="button" class="call-minimize call-expand" id="call-expand" aria-label="Expand call" title="Expand call">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <div class="call-stage" id="call-stage">
+          <video class="remote-video hidden" id="remote-video" autoplay playsinline></video>
+          <div class="audio-stage" id="audio-stage">
+            <div class="call-avatar" id="call-avatar">B</div>
+            <p class="eyebrow" id="call-kind">BLOOM CALL</p>
+            <div class="call-peer-line">
+              <h2 id="call-title">Bloom call</h2>
+              <span class="presence-label" id="call-peer-presence"></span>
+            </div>
+            <p class="call-status" id="call-status">Connecting…</p>
+            <p class="call-timer hidden" id="call-timer">00:00</p>
+          </div>
+          <video class="local-video hidden" id="local-video" autoplay muted playsinline></video>
+          <audio id="remote-audio" autoplay></audio>
+          <div class="incoming-actions hidden" id="incoming-actions">
+            <button type="button" class="incoming-button decline-call" id="decline-call"><span>×</span> Decline</button>
+            <button type="button" class="incoming-button accept-call" id="accept-call"><span>✓</span> Answer</button>
+          </div>
+        </div>
+        <div class="call-controls hidden" id="call-controls">
+          <button type="button" class="call-control" id="toggle-microphone" aria-label="Mute microphone" title="Mute microphone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button>
+          <button type="button" class="call-control camera-control hidden" id="toggle-camera" aria-label="Turn camera off" title="Turn camera off"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></button>
+          <button type="button" class="call-control hangup-control" id="end-call" aria-label="End call" title="End call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c5-4 13-4 18 0l-2.5 4c-.5.8-1.6 1-2.4.5l-2.5-1.6a2 2 0 0 1-.9-1.3 13 13 0 0 0-3.4 0 2 2 0 0 1-.9 1.3l-2.5 1.6c-.8.5-1.9.3-2.4-.5L3 16Z"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <div class="live-pill hidden" id="live-pill" role="status">
+      <span class="live-pulse" aria-hidden="true"></span>
+      <div class="live-pill-text"><strong id="live-name">Live</strong><span id="live-status"></span></div>
+      <span class="live-timer" id="live-timer">00:00</span>
+      <button type="button" class="live-pill-button" id="live-translate">🌐 Translate</button>
+      <button type="button" class="live-pill-button" id="live-mic">Mute</button>
+      <button type="button" class="live-pill-button" id="live-cam">Camera on</button>
+      <button type="button" class="live-pill-button live-end" id="live-end">End</button>
+    </div>
+    <div class="translate-panel hidden" id="translate-panel">
+      <label>I speak<select id="speak-language"></select></label>
+      <label>I want to hear<select id="hear-language"></select></label>
+      <label class="translate-toggle"><input type="checkbox" id="translate-enabled"> Translate what they say into my language (voice + captions)</label>
+      <p>Uses your browser's speech recognition and a translation service. Headphones are recommended so the translated voice is not picked up by your microphone.</p>
+    </div>
+    <div class="live-captions hidden" id="live-captions" aria-live="polite"><span id="caption-original"></span><strong id="caption-translated"></strong></div>
+    <div class="live-request hidden" id="live-request" role="alertdialog" aria-labelledby="live-request-name">
+      <div class="live-request-text"><strong id="live-request-name">Someone</strong><span>wants to start a live session with you</span></div>
+      <button type="button" class="live-request-button decline" id="live-decline">Decline</button>
+      <button type="button" class="live-request-button accept" id="live-accept">Accept</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <dialog class="app-dialog chat-tools-dialog" id="chat-tools-dialog">
+      <header><h2>Bloom</h2><button type="button" class="workspace-close" id="tools-close" aria-label="Close Bloom tools">×</button></header>
+      <p class="tools-description"></p><div class="tools-body"></div>
+    </dialog>
+    <dialog class="app-dialog chat-tools-dialog" id="device-link-dialog">
+      <header><h2>Link this browser</h2><button type="button" class="workspace-close" id="device-link-close" aria-label="Close device linking">×</button></header>
+      <p>Use a trusted, already signed-in device. Never approve a QR code or link sent by a stranger.</p>
+      <div class="device-link-qr"></div><h3 class="device-code"></h3>
+      <input readonly aria-label="Device approval link"><p role="status"></p>
+    </dialog>
+  </body>
+</html>
