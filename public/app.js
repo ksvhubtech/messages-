@@ -10,11 +10,14 @@ const messagesElement = document.querySelector("#messages");
 const composer = document.querySelector("#composer");
 const messageInput = document.querySelector("#message-input");
 const toast = document.querySelector("#toast");
-const phoneStartForm = document.querySelector("#phone-start-form");
-const phoneVerifyForm = document.querySelector("#phone-verify-form");
-const phoneNumberInput = document.querySelector("#phone-number");
-const phoneCodeInput = document.querySelector("#phone-code");
-const phoneNameInput = document.querySelector("#phone-name");
+const usernameLoginForm = document.querySelector("#username-login-form");
+const usernameRegisterForm = document.querySelector("#username-register-form");
+const loginUsernameInput = document.querySelector("#login-username");
+const loginPasswordInput = document.querySelector("#login-password");
+const registerNameInput = document.querySelector("#register-name");
+const registerUsernameInput = document.querySelector("#register-username");
+const registerPasswordInput = document.querySelector("#register-password");
+const registerPasswordConfirmInput = document.querySelector("#register-password-confirm");
 const loginNote = document.querySelector("#login-note");
 const connectDialog = document.querySelector("#connect-dialog");
 const requestsDialog = document.querySelector("#requests-dialog");
@@ -50,7 +53,7 @@ let refreshTimer;
 let chatSearchTimer;
 let chatsRequestSequence = 0;
 let toastTimer;
-let pendingPhoneNumber = "";
+
 let showingArchived = false;
 let profilePhotoDraft = "";
 
@@ -2646,11 +2649,6 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && window.innerWidth <= 760 && selectedChatId && !document.querySelector("dialog[open]")) showEmptyState();
 });
 
-let passcodeMode = "login";
-const phoneNameGroup = document.querySelector("#phone-name-group");
-const passcodeConfirmGroup = document.querySelector("#passcode-confirm-group");
-const phoneCodeConfirmInput = document.querySelector("#phone-code-confirm");
-
 function setLoginError(message) {
   loginNote.textContent = message;
   loginNote.classList.toggle("login-note-error", Boolean(message));
@@ -2662,7 +2660,10 @@ function showLoginFieldError(input, message) {
   input.focus();
 }
 
-[phoneNumberInput, phoneNameInput, phoneCodeInput, phoneCodeConfirmInput].forEach(input => {
+[
+  loginUsernameInput, loginPasswordInput, registerNameInput,
+  registerUsernameInput, registerPasswordInput, registerPasswordConfirmInput
+].forEach((input) => {
   input.setAttribute("aria-describedby", "login-note");
   input.addEventListener("input", () => {
     input.removeAttribute("aria-invalid");
@@ -2670,94 +2671,77 @@ function showLoginFieldError(input, message) {
   });
 });
 
-function showPasscodeStep(check) {
-  pendingPhoneNumber = check.phoneNumber;
-  const isNew = !check.exists;
-  const needsSetup = isNew || !check.hasPasscode;
-  passcodeMode = needsSetup ? "setup" : "login";
-  phoneNameGroup.classList.toggle("hidden", !isNew);
-  passcodeConfirmGroup.classList.toggle("hidden", !needsSetup);
-  phoneNameInput.required = isNew;
-  phoneCodeConfirmInput.required = needsSetup;
-  phoneCodeInput.autocomplete = needsSetup ? "new-password" : "current-password";
-  document.querySelector("#passcode-label").textContent = needsSetup ? "Set a 4-digit passcode" : "Passcode";
-  document.querySelector("#verify-phone-code").textContent = needsSetup ? "Create account" : "Sign in";
-  document.querySelector("#otp-destination").textContent = isNew
-    ? `New number ${check.phoneNumber}. Add your name and choose a passcode.`
-    : needsSetup
-      ? `Welcome back, ${check.name}. Set a 4-digit passcode for ${check.phoneNumber}.`
-      : `Welcome back, ${check.name}. Enter your passcode.`;
-  phoneStartForm.classList.add("hidden");
-  phoneVerifyForm.classList.remove("hidden");
-  phoneCodeInput.value = "";
-  phoneCodeConfirmInput.value = "";
-  [phoneNumberInput, phoneNameInput, phoneCodeInput, phoneCodeConfirmInput].forEach(input => input.removeAttribute("aria-invalid"));
+document.querySelector("#show-register").addEventListener("click", () => {
+  usernameLoginForm.classList.add("hidden");
+  usernameRegisterForm.classList.remove("hidden");
   setLoginError("");
-  (isNew ? phoneNameInput : phoneCodeInput).focus();
-}
-
-phoneStartForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = document.querySelector("#send-phone-code");
-  const entered = phoneNumberInput.value.trim().replace(/[\s().-]/g, "");
-  const phoneNumber = /^\d{10}$/.test(entered) ? `+91${entered}` : entered;
-  if (!phoneNumber) return showLoginFieldError(phoneNumberInput, "Enter your mobile number to continue.");
-  if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber)) {
-    return showLoginFieldError(phoneNumberInput, "Enter a valid mobile number with country code, or a 10-digit Indian number.");
-  }
-  phoneNumberInput.removeAttribute("aria-invalid");
-  button.disabled = true;
-  setLoginError("");
-  try {
-    const check = await api("/api/auth/phone/check", { method: "POST", body: JSON.stringify({ phoneNumber }) });
-    phoneNumberInput.value = check.phoneNumber;
-    showPasscodeStep(check);
-  } catch (error) {
-    setLoginError(error.message);
-  } finally {
-    button.disabled = false;
-  }
+  registerNameInput.focus();
 });
 
-phoneVerifyForm.addEventListener("submit", async (event) => {
+document.querySelector("#show-login").addEventListener("click", () => {
+  usernameRegisterForm.classList.add("hidden");
+  usernameLoginForm.classList.remove("hidden");
+  setLoginError("");
+  loginUsernameInput.focus();
+});
+
+usernameLoginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const button = document.querySelector("#verify-phone-code");
-  const passcode = phoneCodeInput.value.trim();
-  if (phoneNameInput.required && !phoneNameInput.value.trim()) {
-    return showLoginFieldError(phoneNameInput, "Enter your name to create your account.");
-  }
-  if (!/^\d{4}$/.test(passcode)) return showLoginFieldError(phoneCodeInput, "Your passcode must be exactly 4 digits.");
-  if (passcodeMode === "setup" && !phoneCodeConfirmInput.value.trim()) {
-    return showLoginFieldError(phoneCodeConfirmInput, "Re-enter your 4-digit passcode to confirm it.");
-  }
-  if (passcodeMode === "setup" && passcode !== phoneCodeConfirmInput.value.trim()) {
-    return showLoginFieldError(phoneCodeConfirmInput, "The two passcodes don't match.");
-  }
+  const button = document.querySelector("#username-login-submit");
+  const username = loginUsernameInput.value.trim().toLowerCase();
+  const password = loginPasswordInput.value;
+  if (!username) return showLoginFieldError(loginUsernameInput, "Enter your username or Bloom ID.");
+  if (!password) return showLoginFieldError(loginPasswordInput, "Enter your password.");
   button.disabled = true;
   setLoginError("");
   try {
-    await api("/api/auth/phone/login", {
+    await api("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ phoneNumber: pendingPhoneNumber, passcode, name: phoneNameInput.value.trim() })
+      body: JSON.stringify({ username, password })
     });
-    pendingPhoneNumber = "";
+    loginPasswordInput.value = "";
     await configureLogin();
   } catch (error) {
     setLoginError(error.message);
-    phoneCodeInput.value = "";
-    phoneCodeInput.focus();
+    loginPasswordInput.value = "";
+    loginPasswordInput.focus();
   } finally {
     button.disabled = false;
   }
 });
 
-document.querySelector("#change-phone-number").addEventListener("click", () => {
-  pendingPhoneNumber = "";
-  phoneVerifyForm.reset();
-  phoneVerifyForm.classList.add("hidden");
-  phoneStartForm.classList.remove("hidden");
+usernameRegisterForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = document.querySelector("#username-register-submit");
+  const name = registerNameInput.value.trim();
+  const username = registerUsernameInput.value.trim().toLowerCase();
+  const password = registerPasswordInput.value;
+  const confirmation = registerPasswordConfirmInput.value;
+  if (!name) return showLoginFieldError(registerNameInput, "Enter your name.");
+  if (!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)) {
+    return showLoginFieldError(registerUsernameInput, "Use 3–24 lowercase letters, numbers, dots, underscores or hyphens.");
+  }
+  if (password.length < 10 || password.length > 128) {
+    return showLoginFieldError(registerPasswordInput, "Choose a password between 10 and 128 characters.");
+  }
+  if (password !== confirmation) {
+    return showLoginFieldError(registerPasswordConfirmInput, "The passwords do not match.");
+  }
+  button.disabled = true;
   setLoginError("");
-  phoneNumberInput.focus();
+  try {
+    await api("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ name, username, password })
+    });
+    registerPasswordInput.value = "";
+    registerPasswordConfirmInput.value = "";
+    await configureLogin();
+  } catch (error) {
+    setLoginError(error.message);
+  } finally {
+    button.disabled = false;
+  }
 });
 
 async function initialize() {
@@ -2766,7 +2750,7 @@ async function initialize() {
     if (authError) history.replaceState(null, "", "/app");
     await configureLogin();
     if (authError && !currentUser) {
-      loginNote.textContent = "Please sign in with your phone number and passcode.";
+      loginNote.textContent = "Please sign in with your username and password.";
       loginNote.classList.add("login-note-error");
     }
   } catch (error) {
